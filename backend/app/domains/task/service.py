@@ -8,10 +8,17 @@ class TaskService:
     def __init__(self, repository: TaskRepository):
         self.repository = repository
 
-    async def create_task(self, repo_url: str) -> Task:
+    async def create_task(self, repo_url: str, enqueue: bool = True) -> Task:
         parse_github_url(repo_url)  # Validate URL
         request = TaskCreateRequest(repo_url=repo_url)
-        return await self.repository.create(request)
+        task = await self.repository.create(request)
+        if enqueue:
+            try:
+                from app.workers.arq_client import enqueue_task
+                await enqueue_task(task.id, repo_url)
+            except Exception:
+                pass  # ARQ unavailable — fallback to polling worker
+        return task
 
     async def get_task(self, task_id: str) -> Task | None:
         return await self.repository.get_by_id(task_id)
@@ -24,6 +31,5 @@ class TaskService:
         if original is None:
             return None
         request = TaskCreateRequest(repo_url=original.repo_url)
-        task = await self.repository.create(request)
-        task.previous_task_id = original.id
+        task = await self.repository.create(request, previous_task_id=original.id)
         return task

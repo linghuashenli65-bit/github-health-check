@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
+from app.core.exceptions import InvalidGitHubUrlError, TaskNotFoundError
 from app.domains.task.repository import TaskRepository
 from app.domains.task.schemas import TaskCreateRequest, TaskListResponse, TaskResponse
 from app.domains.task.service import TaskService
@@ -22,11 +23,7 @@ async def create_task(
         task = await service.create_task(body.repo_url)
         return TaskResponse.model_validate(task)
     except ValueError as e:
-        raise HTTPException(status_code=422, detail={
-            "code": "INVALID_URL",
-            "message": str(e),
-            "params": {"repo_url": body.repo_url},
-        })
+        raise InvalidGitHubUrlError(repo_url=body.repo_url, reason=str(e))
 
 
 @router.get("", response_model=TaskListResponse)
@@ -51,10 +48,7 @@ async def get_task(
 ):
     task = await service.get_task(task_id)
     if task is None:
-        raise HTTPException(status_code=404, detail={
-            "code": "TASK_NOT_FOUND",
-            "message": "任务不存在",
-        })
+        raise TaskNotFoundError()
     return TaskResponse.model_validate(task)
 
 
@@ -65,8 +59,5 @@ async def retry_task(
 ):
     task = await service.retry_task(task_id)
     if task is None:
-        raise HTTPException(status_code=404, detail={
-            "code": "TASK_NOT_FOUND",
-            "message": "任务不存在",
-        })
+        raise TaskNotFoundError()
     return TaskResponse.model_validate(task)

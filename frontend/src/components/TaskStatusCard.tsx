@@ -1,4 +1,5 @@
 import type { Task } from '../types'
+import { useT } from '../i18n/useT'
 import ProgressBar from './ProgressBar'
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export default function TaskStatusCard({ task, onRetry, isRetrying }: Props) {
+  const { t } = useT()
   const isFinished = task.status === 'completed' || task.status === 'failed'
 
   return (
@@ -41,13 +43,13 @@ export default function TaskStatusCard({ task, onRetry, isRetrying }: Props) {
 
       {task.status === 'completed' && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-green-700 text-sm">
-          分析完成！查看报告功能即将上线
+          {t('common.viewReportComingSoon')}
         </div>
       )}
 
       {task.error_message && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700 text-sm">
-          <p className="font-medium mb-1">错误信息：</p>
+          <p className="font-medium mb-1">{t('common.errorInfo')}</p>
           <p>{task.error_message}</p>
         </div>
       )}
@@ -58,7 +60,7 @@ export default function TaskStatusCard({ task, onRetry, isRetrying }: Props) {
           disabled={isRetrying}
           className="w-full py-2 px-4 bg-orange-600 text-white rounded-lg font-medium hover:bg-orange-700 disabled:opacity-50 transition-colors"
         >
-          {isRetrying ? '正在重新分析...' : '重新分析'}
+          {isRetrying ? t('common.retrying') : t('common.retryBtn')}
         </button>
       )}
     </div>

@@ -27,7 +27,7 @@ class Task(Base):
     )
     repo_url: Mapped[str] = mapped_column(String(512), nullable=False)
     status: Mapped[TaskStatus] = mapped_column(
-        Enum(TaskStatus, name="task_status", create_constraint=True),
+        Enum(TaskStatus, name="task_status", create_constraint=True, values_callable=lambda x: [e.value for e in x]),
         default=TaskStatus.PENDING,
         nullable=False,
     )

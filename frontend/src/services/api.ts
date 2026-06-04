@@ -1,4 +1,4 @@
-import type { Task, TaskListResponse, CreateTaskRequest } from '../types';
+import type { AIReview, Analysis, Report, Repository, Score, Task, TaskListResponse, CreateTaskRequest } from '../types';
 
 const BASE_URL = '/api';
 
@@ -8,8 +8,14 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     ...options,
   });
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: 'Request failed' }));
-    throw new Error(error.detail?.message || error.detail || 'Request failed');
+    const body = await response.json().catch(() => ({}));
+    // Backend returns { code, message, detail? } — extract message regardless of shape
+    const message =
+      body.message
+      || body.detail?.message
+      || (typeof body.detail === 'string' ? body.detail : null)
+      || `Request failed (HTTP ${response.status})`;
+    throw new Error(message);
   }
   return response.json();
 }
@@ -32,5 +38,33 @@ export const api = {
 
   retryTask(id: string): Promise<Task> {
     return request<Task>(`/tasks/${id}/retry`, { method: 'POST' });
+  },
+
+  getRepository(taskId: string): Promise<Repository> {
+    return request<Repository>(`/repositories/${taskId}`);
+  },
+
+  getAnalysis(taskId: string): Promise<Analysis> {
+    return request<Analysis>(`/analysis/${taskId}`);
+  },
+
+  getScore(taskId: string): Promise<Score> {
+    return request<Score>(`/score/${taskId}`);
+  },
+
+  getAIReview(taskId: string): Promise<AIReview> {
+    return request<AIReview>(`/ai-review/${taskId}`);
+  },
+
+  getReport(taskId: string): Promise<Report> {
+    return request<Report>(`/report/${taskId}`);
+  },
+
+  getReportDownloadUrl(taskId: string): string {
+    return `${BASE_URL}/report/${taskId}/download`;
+  },
+
+  getReportPdfDownloadUrl(taskId: string): string {
+    return `${BASE_URL}/report/${taskId}/pdf`;
   },
 };

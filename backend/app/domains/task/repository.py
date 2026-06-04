@@ -11,8 +11,8 @@ class TaskRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create(self, request: TaskCreateRequest) -> Task:
-        task = Task(repo_url=request.repo_url)
+    async def create(self, request: TaskCreateRequest, previous_task_id: str | None = None) -> Task:
+        task = Task(repo_url=request.repo_url, previous_task_id=previous_task_id)
         self.session.add(task)
         await self.session.commit()
         await self.session.refresh(task)
@@ -55,8 +55,7 @@ class TaskRepository:
             task.progress = progress
         if current_step is not None:
             task.current_step = current_step
-        if error_message is not None:
-            task.error_message = error_message
+        task.error_message = error_message
         await self.session.commit()
         await self.session.refresh(task)
         return task

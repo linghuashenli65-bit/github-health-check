@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT } from '../i18n/useT'
 
 interface Props {
   onSubmit: (url: string) => void
@@ -8,6 +9,7 @@ interface Props {
 const GITHUB_URL_REGEX = /^https?:\/\/github\.com\/[^/]+\/[^/]+/
 
 export default function UrlInputForm({ onSubmit, isLoading }: Props) {
+  const { t } = useT()
   const [url, setUrl] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -16,12 +18,12 @@ export default function UrlInputForm({ onSubmit, isLoading }: Props) {
     setError(null)
 
     if (!url.trim()) {
-      setError('请输入 GitHub 仓库地址')
+      setError(t('input.emptyError'))
       return
     }
 
     if (!GITHUB_URL_REGEX.test(url.trim())) {
-      setError('请输入有效的 GitHub 仓库地址，例如：https://github.com/owner/repo')
+      setError(t('input.invalidError'))
       return
     }
 
@@ -31,29 +33,31 @@ export default function UrlInputForm({ onSubmit, isLoading }: Props) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="repo-url" className="block text-sm font-medium text-gray-700 mb-1">
-          GitHub 仓库地址
+        <label htmlFor="repo-url" className="mb-2 block text-sm font-medium text-slate-700">
+          GitHub URL
         </label>
-        <input
-          id="repo-url"
-          type="text"
-          value={url}
-          onChange={(e) => { setUrl(e.target.value); setError(null) }}
-          placeholder="https://github.com/owner/repo"
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-base"
-          disabled={isLoading}
-        />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input
+            id="repo-url"
+            type="text"
+            value={url}
+            onChange={(e) => { setUrl(e.target.value); setError(null) }}
+            placeholder={t('input.placeholder')}
+            className="min-h-12 flex-1 rounded-md border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-emerald-500 focus:ring-3 focus:ring-emerald-100"
+            disabled={isLoading}
+          />
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="min-h-12 rounded-md bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-56"
+          >
+            {isLoading ? t('input.submittingBtn') : t('input.submitBtn')}
+          </button>
+        </div>
         {error && (
           <p className="mt-2 text-sm text-red-600">{error}</p>
         )}
       </div>
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-      >
-        {isLoading ? '正在创建分析任务...' : '开始体检'}
-      </button>
     </form>
   )
 }

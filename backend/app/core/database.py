@@ -17,3 +17,12 @@ async def get_session() -> AsyncSession:
             yield session
         finally:
             await session.close()
+
+
+# ---------------------------------------------------------------------------
+# Timezone guard strategy: instead of relying on SQLAlchemy events (which
+# are unreliable across async/sync engine boundaries), every repository
+# method that stores a datetime MUST call _naive() or equivalent to strip
+# tzinfo BEFORE the value enters the ORM.  See app.domains.github.repository
+# for the canonical pattern.
+# ---------------------------------------------------------------------------

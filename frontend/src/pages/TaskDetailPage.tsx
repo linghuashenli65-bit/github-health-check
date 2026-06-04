@@ -1,8 +1,10 @@
 import { useParams, useNavigate } from 'react-router-dom'
+import { useT } from '../i18n/useT'
 import { useTask, useRetryTask } from '../hooks/useTask'
 import TaskStatusCard from '../components/TaskStatusCard'
 
 export default function TaskDetailPage() {
+  const { t } = useT()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { data: task, isLoading, isError } = useTask(id)
@@ -19,38 +21,51 @@ export default function TaskDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="text-center py-12 text-gray-500">
-        加载中...
+      <div className="py-12 text-center text-slate-500">
+        {t('common.loading')}
       </div>
     )
   }
 
   if (isError || !task) {
     return (
-      <div className="text-center py-12">
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">任务不存在</h2>
-        <p className="text-gray-500 mb-4">请检查任务 ID 是否正确</p>
-        <a href="/" className="text-blue-600 hover:underline">返回首页</a>
+      <div className="rounded-lg border border-slate-200 bg-white py-12 text-center shadow-sm">
+        <h2 className="mb-2 text-xl font-semibold text-slate-950">{t('task.notFound')}</h2>
+        <p className="mb-4 text-slate-500">{t('task.notFoundDesc')}</p>
+        <a href="/" className="text-sm font-medium text-emerald-700 hover:underline">{t('common.backHome')}</a>
       </div>
     )
   }
 
   return (
-    <div className="max-w-2xl mx-auto py-8 space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">分析任务详情</h1>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-950">{t('task.detail')}</h1>
+          <p className="mt-1 truncate text-sm text-slate-500">{task.repo_url}</p>
+        </div>
+        {task.status === 'completed' && (
+          <a
+            href={`/tasks/${task.id}/report`}
+            className="inline-flex min-h-10 items-center justify-center rounded-md bg-emerald-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+          >
+            {t('task.viewReport')}
+          </a>
+        )}
+      </div>
       <TaskStatusCard
         task={task}
         onRetry={handleRetry}
         isRetrying={retryTask.isPending}
       />
       {task.previous_task_id && (
-        <p className="text-sm text-gray-500 text-center">
-          这是重新分析的任务。
+        <p className="text-center text-sm text-slate-500">
+          {t('common.thisIsRetry')}
           <a
             href={`/tasks/${task.previous_task_id}`}
-            className="text-blue-600 hover:underline ml-1"
+            className="ml-1 text-emerald-700 hover:underline"
           >
-            查看原始任务
+            {t('common.viewOriginal')}
           </a>
         </p>
       )}
